@@ -16,9 +16,13 @@
 
 <img src="./assets/h-stats.svg" alt="GitHub Stats" width="100%">
 
-<img src="./assets/activity.svg" alt="Contributions per week over the last 12 months" width="100%">
-<img src="./assets/languages.svg" alt="Primary language of each repo" width="100%">
-<img src="./assets/journey.svg" alt="Contributions per year and repo totals" width="100%">
+<p align="center">
+  <img src="./assets/activity.svg" alt="Contributions per week over the last 12 months" width="100%">
+</p>
+<p align="center">
+  <img src="./assets/languages.svg" alt="Primary language of each repo" width="49%">
+  <img src="./assets/journey.svg" alt="Contributions per year and repo totals" width="49%">
+</p>
 
 <img src="./assets/h-stack.svg" alt="Tech Stack" width="100%">
 

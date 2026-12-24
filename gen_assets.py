@@ -193,120 +193,121 @@ HEADERS = {"tools": "TOOLS", "platform": "CLOUD PLATFORM", "labs": "LABS & WORKS
            "stats": "GITHUB STATS", "orgs": "ORGANIZATIONS"}
 
 # ---- Pixel-dot charts from stats.json (written by fetch_stats.py) ----
-CW = 900  # chart viewBox width; ~1:1 with the README column so pixel text stays legible
+# Dots are pixel-style; labels use the viewer's system font so they stay small and sharp.
 INK, MUTED, FAINT, CARD, LINE = "#e6edf3", "#8b949e", "#21262d", "#161b22", "#30363d"
-# Bottom-to-top ramp for the activity columns: pine green -> gold -> berry red.
-RAMP = ["#1a7f37", "#1f883d", "#2da44e", "#3fb950", "#56d364", "#9be9a8", "#e3b341", "#d29922",
-        "#f0883e", "#ff7b72", "#f85149", "#da3633"]
+SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+# Bottom-to-top ramp: pine green -> gold -> berry red.
+RAMP = ["#1a7f37", "#2da44e", "#3fb950", "#56d364", "#e3b341", "#f0883e", "#f85149", "#da3633"]
 
 
-def card(h, title, sub, body):
-    t, _ = text(title, 32, 30, 3, INK)
-    s, _ = text(sub, 32, 62, 2, MUTED)
-    dot = '<rect x="16" y="33" width="9" height="9" fill="#f85149"/>'
-    frame = f'<rect x="1" y="1" width="{CW - 2}" height="{h - 2}" fill="{CARD}" stroke="{LINE}" stroke-width="2"/>'
-    return svg(CW, h, frame + dot + t + s + body, title.title())
+def lbl(x, y, s, size=11, fill=MUTED, weight=400, anchor="start"):
+    s = str(s).replace("&", "&amp;").replace("<", "&lt;")
+    return (f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
+            f'text-anchor="{anchor}">{s}</text>')
 
 
-def stat_row(y, items):
-    """Label over value, evenly spaced, with a divider line above."""
-    out = [f'<rect x="32" y="{y - 20}" width="{CW - 64}" height="2" fill="{LINE}"/>']
-    step = (CW - 64) // len(items)
+def card(w, h, title, sub, body):
+    frame = (f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="6" fill="{CARD}" stroke="{LINE}"/>'
+             f'<rect x="16" y="18" width="6" height="6" fill="#f85149"/>')
+    head = lbl(28, 25, title, 14, INK, 600) + lbl(16, 44, sub, 11)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
+            f'aria-label="{title}"><title>{title}</title><g font-family="{SANS}">{frame}{head}{body}</g></svg>')
+
+
+def dot(x, y, s, fill):
+    return f'<rect x="{x}" y="{y}" width="{s}" height="{s}" fill="{fill}"/>'
+
+
+def stat_row(x0, y, width, items):
+    out = [f'<rect x="{x0}" y="{y - 16}" width="{width}" height="1" fill="{LINE}"/>']
+    step = width / len(items)
     for i, (label, value, color) in enumerate(items):
-        x = 32 + i * step
-        out.append(text(label, x, y, 2, MUTED)[0])
-        out.append(text(str(value), x, y + 24, 4, color)[0])
+        x = x0 + i * step
+        out.append(lbl(x, y, label, 10))
+        out.append(lbl(x, y + 20, value, 16, color, 600))
     return "".join(out)
 
 
 def activity(st):
     from datetime import date
+    w, rows, cell, sz = 880, 8, 15, 11
     days = st["days"]
     weeks = [sum(c for _, c in days[i:i + 7]) for i in range(0, len(days), 7)]
-    rows, cell, dot = 12, 15, 11
-    x0, y0 = 70, 100
+    x0, y0 = 44, 60
     peak = max(weeks) or 1
     out = []
     for i, v in enumerate(weeks):
         # sqrt scale: one burst week would otherwise flatten every other week
         n = 0 if v == 0 else max(1, round((v / peak) ** 0.5 * rows))
         for r in range(rows):
-            col = RAMP[r] if r < n else FAINT
-            out.append(f'<rect x="{x0 + i * cell}" y="{y0 + (rows - 1 - r) * cell}" width="{dot}" height="{dot}" fill="{col}"/>')
-    # y axis
-    out.append(text(str(peak), x0 - 12, y0, 2, MUTED, "end")[0])
-    out.append(text("0", x0 - 12, y0 + (rows - 1) * cell, 2, MUTED, "end")[0])
-    # month labels at the first week of each month
+            out.append(dot(x0 + i * cell, y0 + (rows - 1 - r) * cell, sz, RAMP[r] if r < n else FAINT))
+    out.append(lbl(x0 - 8, y0 + 9, peak, 10, anchor="end") + lbl(x0 - 8, y0 + (rows - 1) * cell + 9, 0, 10, anchor="end"))
     last = last_i = None
     for i in range(len(weeks)):
         m = date.fromisoformat(days[i * 7][0]).strftime("%b")
-        if m != last and i < len(weeks) - 2 and (last_i is None or i - last_i >= 3):
-            out.append(text(m, x0 + i * cell, y0 + rows * cell + 12, 2, MUTED)[0])
-            last, last_i = m, i
-        elif m != last:
+        if m != last:
+            if i < len(weeks) - 2 and (last_i is None or i - last_i >= 3):
+                out.append(lbl(x0 + i * cell, y0 + rows * cell + 12, m, 10))
+                last_i = i
             last = m
-    avg = sum(weeks) / len(weeks)
     streak = best = run = 0
     for _, c in days:
         run = run + 1 if c else 0
-        streak = max(streak, run)
-        best = max(best, c)
-    row = stat_row(y0 + rows * cell + 72, [
-        ("Total", st["total"], INK), ("Commits", st["commits"], "#3fb950"), ("PRs", st["prs"], "#e3b341"),
-        ("Issues", st["issues"], "#ff7b72"), ("Streak", f"{streak}D", INK), ("Best day", best, INK)])
-    h = y0 + rows * cell + 144
-    return card(h, "Contributions", f"{st['total']} in the last 12 months · avg {avg:.0f} per week", "".join(out) + row)
+        streak, best = max(streak, run), max(best, c)
+    avg = sum(weeks) / len(weeks)
+    y = y0 + rows * cell + 46
+    out.append(stat_row(16, y, w - 32, [
+        ("Total", st["total"], INK), ("Commits", st["commits"], "#3fb950"), ("Pull requests", st["prs"], "#e3b341"),
+        ("Issues", st["issues"], "#ff7b72"), ("Longest streak", f"{streak} days", INK), ("Best day", best, INK)]))
+    return card(w, y + 34, "Contributions", f"{st['total']} in the last 12 months · avg {avg:.0f} per week · one column per week",
+                "".join(out))
 
 
-def languages(st, top=9):
+HALF = 434  # two cards side by side fill ~880 with a small gap
+
+
+def languages(st, top=6):
     import math
     langs = st["languages"]
     total = sum(n for _, n, _ in langs)
     shown = langs[:top] + ([["Other", sum(n for _, n, _ in langs[top:]), "#6e7681"]] if len(langs) > top else [])
-    cx, cy, r1, r2, cell = 200, 230, 86, 150, 12
+    cx, cy, r1, r2, cell = 92, 140, 46, 76, 8
     bounds, acc = [], 0
-    for name, n, color in shown:
+    for _, n, color in shown:
         acc += n / total
         bounds.append((acc, color))
     out = []
     for gx in range(cx - r2, cx + r2 + 1, cell):
         for gy in range(cy - r2, cy + r2 + 1, cell):
-            d = math.hypot(gx - cx, gy - cy)
-            if r1 <= d <= r2:
+            if r1 <= math.hypot(gx - cx, gy - cy) <= r2:
                 a = (math.atan2(gx - cx, cy - gy) / (2 * math.pi)) % 1
-                col = next(c for b, c in bounds if a <= b + 1e-9)
-                out.append(f'<rect x="{gx - 4}" y="{gy - 4}" width="9" height="9" fill="{col}"/>')
-    out.append(text(str(total), cx - (len(str(total)) * 36 - 6) // 2, cy - 30, 6, INK)[0])
-    out.append(text("repos", cx - 29, cy + 30, 2, MUTED)[0])
-    lx, ly = 420, 104
+                out.append(dot(gx - 3, gy - 3, 6, next(c for b, c in bounds if a <= b + 1e-9)))
+    out.append(lbl(cx, cy + 4, total, 20, INK, 600, "middle") + lbl(cx, cy + 20, "repos", 10, anchor="middle"))
+    lx, ly = 196, 78
     for i, (name, n, color) in enumerate(shown):
-        y = ly + i * 30
-        out.append(f'<rect x="{lx}" y="{y + 2}" width="12" height="12" fill="{color}"/>')
-        out.append(text(name, lx + 28, y, 2, INK)[0])
-        out.append(text(str(n), CW - 120, y, 2, MUTED, "end")[0])
-        out.append(text(f"{n / total * 100:.0f}%", CW - 40, y, 2, INK, "end")[0])
-    return card(420, "Languages", "primary language of each repo I own", "".join(out))
+        y = ly + i * 21
+        out.append(dot(lx, y - 8, 8, color) + lbl(lx + 16, y, name, 11, INK)
+                   + lbl(HALF - 58, y, n, 11, anchor="end") + lbl(HALF - 16, y, f"{n / total * 100:.0f}%", 11, INK, 600, "end"))
+    return card(HALF, 236, "Languages", "Primary language of each repo I own", "".join(out))
 
 
 def journey(st):
     years = sorted(st["years"].items())
     peak = max(v for _, v in years) or 1
-    cell, x0, y0 = 15, 120, 104
-    cols = (CW - x0 - 140) // cell
+    cell, sz, x0, y0 = 9, 6, 56, 72
+    cols = (HALF - x0 - 64) // cell
     out = []
     for i, (y, v) in enumerate(years):
-        yy = y0 + i * 32
-        out.append(text(str(y), 32, yy, 3, MUTED)[0])
+        yy = y0 + i * 22
+        out.append(lbl(16, yy + 6, y, 11))
         n = 0 if v == 0 else max(1, round(v / peak * cols))
         for c in range(cols):
-            col = RAMP[min(len(RAMP) - 1, c * len(RAMP) // cols)] if c < n else FAINT
-            out.append(f'<rect x="{x0 + c * cell}" y="{yy + 3}" width="11" height="11" fill="{col}"/>')
-        out.append(text(str(v), CW - 32, yy, 3, INK, "end")[0])
-    y = y0 + len(years) * 32 + 64
-    out.append(stat_row(y, [("Repos", st["repos"], INK), ("Public", st["public_repos"], INK),
-                            ("Stars", st["stars"], "#e3b341"), ("Orgs", len(st["orgs"]), "#3fb950"),
-                            ("Followers", st["followers"], INK)]))
-    return card(y + 60, "Journey", f"contributions per year since {st['since']}", "".join(out))
+            out.append(dot(x0 + c * cell, yy - 2, sz, RAMP[c * len(RAMP) // cols] if c < n else FAINT))
+        out.append(lbl(HALF - 16, yy + 6, v, 11, INK, 600, "end"))
+    out.append(stat_row(16, 194, HALF - 32, [("Repos", st["repos"], INK), ("Public", st["public_repos"], INK),
+                                            ("Stars", st["stars"], "#e3b341"), ("Orgs", len(st["orgs"]), "#3fb950"),
+                                            ("Followers", st["followers"], INK)]))
+    return card(HALF, 236, "Journey", f"Contributions per year since {st['since']}", "".join(out))
 
 
 if __name__ == "__main__":
