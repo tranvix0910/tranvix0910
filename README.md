@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  📍 Ho Chi Minh City, Vietnam &nbsp;·&nbsp; ☁️ DevOps / Cloud Engineer &nbsp;·&nbsp; 🦀 Rust tool builder
+  📍 Ho Chi Minh City, Vietnam &nbsp;·&nbsp; ☁️ DevOps / Cloud Engineer
 </p>
 
 <p align="center">
