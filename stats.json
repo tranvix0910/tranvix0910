@@ -4,11 +4,6 @@
  "followers": 8,
  "orgs": [
   {
-   "login": "AWS-First-Cloud-Journey",
-   "name": "AWS First Cloud Journey",
-   "avatar": "https://avatars.githubusercontent.com/u/106137584?v=4"
-  },
-  {
    "login": "VSmart-Project",
    "name": "VSmart",
    "avatar": "https://avatars.githubusercontent.com/u/297772284?v=4"
@@ -29,15 +24,15 @@
    "avatar": "https://avatars.githubusercontent.com/u/322749169?v=4"
   }
  ],
- "repos": 90,
- "public_repos": 82,
+ "repos": 91,
+ "public_repos": 83,
  "stars": 3,
- "total": 1142,
+ "total": 1143,
  "commits": 747,
  "prs": 137,
  "issues": 231,
  "reviews": 1,
- "new_repos": 26,
+ "new_repos": 27,
  "days": [
   [
    "2025-12-21",
@@ -1513,14 +1508,14 @@
   ],
   [
    "2026-12-24",
-   2
+   3
   ]
  ],
  "years": {
   "2023": 35,
   "2024": 51,
   "2025": 208,
-  "2026": 1142
+  "2026": 1143
  },
  "languages": [
   [
@@ -1560,7 +1555,7 @@
   ],
   [
    "Python",
-   4,
+   5,
    "#3572A5"
   ],
   [

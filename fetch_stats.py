@@ -22,7 +22,7 @@ me = gql("""{viewer{login createdAt followers{totalCount}
 
 # Languages = primary language per owned, non-fork repo (bytes are skewed by notebooks and vendored files).
 # Private repos are counted, only totals leave this script.
-HIDE_ORGS = {"SF-DSO-Dojo", "AIE-Dojo", "FCAJ-Portal", "FCAJ-Portal-HN"}
+HIDE_ORGS = {"SF-DSO-Dojo", "AIE-Dojo", "FCAJ-Portal", "FCAJ-Portal-HN", "AWS-First-Cloud-Journey"}
 langs, colors, repos, stars, public = Counter(), {}, 0, 0, 0
 cursor = None
 while True:

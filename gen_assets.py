@@ -189,7 +189,7 @@ def footer():
                "Merry Christmas and Happy New Year")
 
 
-HEADERS = {"tools": "TOOLS", "platform": "CLOUD PLATFORM", "labs": "LABS & WORKSHOPS", "stack": "TECH STACK",
+HEADERS = {"tools": "TOOLS", "iot": "IOT", "cloud": "CLOUD", "devops": "DEVOPS", "stack": "TECH STACK",
            "stats": "GITHUB STATS", "orgs": "ORGANIZATIONS"}
 
 # ---- Pixel-dot charts from stats.json (written by fetch_stats.py) ----
